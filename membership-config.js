@@ -6,7 +6,7 @@ window.TTMPR_MEMBERSHIP_CONFIG = {
   annualFee: 20,
   currency: "USD",
   // Activate only after confirming the generated link opens the Federation’s /FPRTM merchant.
-  athMovilPayUrl: "",
+  athMovilPayUrl: "https://pagos.athmovilapp.com/pagoPorCodigo.html?id=686cd0cb-1395-4ebb-96b1-96719cd6f5e9",
   athMovilDisplay: "/FPRTM",
   supportWhatsApp: "17872483994"
 };
