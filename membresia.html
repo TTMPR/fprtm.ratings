@@ -139,7 +139,7 @@ footer{margin-top:30px;color:var(--muted);font-size:11px;display:flex;justify-co
 
     <div class="notice">La solicitud se envía para revisión de la Federación. El pago de $20 se realiza a /FPRTM y la evidencia se envía directamente a Joel Vega para verificación.</div>
     <button id="submitBtn" type="submit">Enviar solicitud</button>
-    <div id="status" class="status"></div>
+    <div id="status" class="status" tabindex="-1"></div>
   </form>
 
   <footer><span>Membresía federativa · FPTM</span><img class="fptm" src="fprtm-logo.jpg" alt="FPTM"></footer>
@@ -416,7 +416,16 @@ $('membershipForm').addEventListener('submit',async e=>{
     $('guardian').classList.remove('show');
     $('selectedBox').classList.remove('show');
     $('results').innerHTML='';
-    window.scrollTo({top:0,behavior:'smooth'});
+    const approval=document.createElement('p');
+    approval.textContent='La membresía queda pendiente hasta que la Federación apruebe la solicitud. Si vas a jugar los Nacionales, vuelve al formulario del torneo después de la aprobación.';
+    status.appendChild(approval);
+    const backToTournament=document.createElement('a');
+    backToTournament.className='pay-link';
+    backToTournament.href='nacionales.html';
+    backToTournament.textContent='Volver a los Nacionales';
+    status.appendChild(backToTournament);
+    status.focus({preventScroll:true});
+    status.scrollIntoView({block:'nearest'});
   }catch(err){
     status.textContent=err.message;
     status.className='status err show';
