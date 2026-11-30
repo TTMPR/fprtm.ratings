@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Membresía · TTM PR</title>
-<link rel="icon" href="ttm_pr_favicon_32x32.png">
+<title>Membresía federativa · Federación Puertorriqueña de Tenis de Mesa</title>
+<link rel="icon" href="fprtm-logo.jpg" type="image/jpeg">
 <script src="membership-config.js"></script>
 <style>
 :root{--bg:#070b13;--panel:#0d121d;--line:#202838;--text:#f7f8fb;--muted:#9aa5b6;--aqua:#00e5c0;--danger:#ff6b7a;--ok:#65d99a}
@@ -12,7 +12,7 @@
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .shell{width:min(820px,calc(100% - 30px));margin:auto;padding:24px 0 60px}
 .top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px;margin-bottom:34px}
-.brand{display:flex;align-items:center;gap:18px}.brand img:first-child{width:125px}.brand img:last-child{width:118px}
+.brand{display:flex;align-items:center;gap:12px;font-size:14px;font-weight:750}.brand img{width:48px;height:48px;border-radius:50%;object-fit:contain;background:white;padding:3px}
 .back{color:var(--muted);text-decoration:none;font-size:13px}.back:hover{color:var(--text)}
 h1{font-size:clamp(34px,6vw,52px);letter-spacing:-.045em;margin:0 0 10px}
 .intro{color:var(--muted);line-height:1.6;margin:0 0 28px}
@@ -51,20 +51,20 @@ button{width:100%;border:none;border-radius:12px;background:var(--aqua);color:#0
 button:disabled{opacity:.55;cursor:not-allowed}
 .status{display:none;padding:13px;border-radius:10px;margin-top:14px;font-size:13px}.status.show{display:block}.status.ok{background:rgba(101,217,154,.1);color:var(--ok);border:1px solid rgba(101,217,154,.25)}.status.err{background:rgba(255,107,122,.1);color:var(--danger);border:1px solid rgba(255,107,122,.25)}
 footer{margin-top:30px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between;align-items:center}.fptm{width:42px;height:42px;border-radius:50%;background:white;object-fit:contain;padding:3px}
-@media(max-width:640px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{align-items:flex-start}.brand{gap:10px}.brand img:first-child{width:105px}.brand img:last-child{width:98px}.panel{padding:18px}.mode{gap:7px}.mode a{padding:10px 7px}}
+@media(max-width:640px){.grid{grid-template-columns:1fr}.field.full{grid-column:auto}.top{align-items:flex-start}.brand{gap:8px;font-size:13px}.back{flex:none;margin-left:12px}.panel{padding:18px}.mode{gap:7px}.mode a{padding:10px 7px}}
 </style>
 </head>
 <body>
 <div class="shell">
   <div class="top">
     <div class="brand">
-      <img src="ttm_pr_logo_dark_transparent.png" alt="TTM PR">
-      <img src="kileaaa-logo-transparent.svg" alt="Kileaaa">
+      <img src="fprtm-logo.jpg" alt="">
+      <span>Federación Puertorriqueña de Tenis de Mesa</span>
     </div>
     <a class="back" href="index.html">← Volver</a>
   </div>
 
-  <h1 id="title">Membresía</h1>
+  <h1 id="title">Membresía federativa</h1>
   <p class="intro" id="intro">Completa tus datos para solicitar o renovar tu membresía federativa.</p>
 
   <div class="mode">
@@ -115,7 +115,7 @@ footer{margin-top:30px;color:var(--muted);font-size:11px;display:flex;justify-co
     <div class="payment-card">
       <div class="payment-top">
         <div>
-          <div class="payment-title">Pago de membresía</div>
+          <div class="payment-title">Pago de membresía federativa</div>
           <div class="payment-sub" id="paymentDescription">Completa el pago en ATH Móvil y envía la confirmación a Joel Vega.</div>
           <div class="payment-sub" id="paymentDestination" style="margin-top:6px;font-weight:800;color:#f7f8fb"></div>
         </div>
@@ -127,7 +127,7 @@ footer{margin-top:30px;color:var(--muted);font-size:11px;display:flex;justify-co
       </div>
       <div id="paymentRefWrap" class="payment-ref show">
         <div class="payment-actions">
-          <a class="pay-link" href="https://wa.me/17872483994?text=Hola%20Joel%2C%20envio%20la%20confirmacion%20del%20pago%20de%20membresia%20TTM%20PR%20por%20%2420." target="_blank" rel="noopener">Enviar confirmación a Joel Vega</a>
+          <a class="pay-link" href="https://wa.me/17872483994?text=Hola%20Joel%2C%20envio%20la%20confirmacion%20del%20pago%20de%20membres%C3%ADa%20de%20la%20Federaci%C3%B3n%20Puertorrique%C3%B1a%20de%20Tenis%20de%20Mesa%20por%20%2420." target="_blank" rel="noopener">Enviar confirmación a Joel Vega</a>
         </div>
         <span class="hint">Envía por WhatsApp la captura o evidencia del pago a Joel Vega · 787-248-3994.</span>
         <div class="check" style="margin-top:12px">
@@ -142,7 +142,7 @@ footer{margin-top:30px;color:var(--muted);font-size:11px;display:flex;justify-co
     <div id="status" class="status"></div>
   </form>
 
-  <footer><span>TTM PR · Membresía federativa</span><img class="fptm" src="fprtm-logo.jpg" alt="FPTM"></footer>
+  <footer><span>Membresía federativa · FPTM</span><img class="fptm" src="fprtm-logo.jpg" alt="FPTM"></footer>
 </div>
 
 <script>
@@ -172,9 +172,9 @@ $('searchHeading').textContent=type==='renewal'
 $('searchHint').textContent=type==='renewal'
   ?'Encuentra tu jugador por nombre, apellidos o Member ID. Incluye perfiles con membresía vencida o sin membresía previa.'
   :'Si ya tienes Member ID o rating, selecciona tu perfil existente y renueva, para no crear otro registro.';
-$('title').textContent=type==='renewal'?'Renovar membresía':'Nueva membresía';
+$('title').textContent=type==='renewal'?'Renovar membresía federativa':'Nueva membresía federativa';
 $('intro').textContent=type==='renewal'
-  ?'Busca tu perfil actual y confirma tus datos para renovar tu membresía.'
+  ?'Busca tu perfil actual y confirma tus datos para renovar tu membresía con la Federación.'
   :'Completa los datos del atleta para solicitar una membresía federativa.';
 $('formHeading').textContent=type==='renewal'?'Confirma tus datos':'Datos del atleta';
 
