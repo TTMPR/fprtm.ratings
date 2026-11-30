@@ -6,7 +6,7 @@
 <title>Inscripciones · Campeonatos Nacionales 2026</title>
 <meta name="description" content="Inscripciones a los Campeonatos Nacionales de Tenis de Mesa 2026 · 12, 13, 19 y 20 de diciembre · Albergue Olímpico, Salinas.">
 <link rel="icon" href="ttm_pr_favicon_32x32.png">
-<script src="membership-config.js"></script>
+<script src="membership-config.js?v=ath-pasos-2"></script>
 <style>
 /* Una columna de pasos (jugador → reglamento → categorías) con el resumen a la derecha; en teléfono el resumen baja al final. Mismo lenguaje visual que index.html y membresia.html. */
 :root{
@@ -149,7 +149,7 @@ h1 span{color:var(--aqua)}
 .req .no{color:var(--warn)}
 .req .yes{color:var(--ok)}
 .pay{border:1px solid var(--line2);border-radius:12px;padding:12px;display:grid;gap:8px;font-size:12.5px;color:#c9d0db;text-align:left}
-.pay ol{margin:0;padding-left:18px;display:grid;gap:6px}
+.pay p{margin:6px 0}.pay details{border-top:1px solid var(--line2)}.pay summary{cursor:pointer;font-weight:700;min-height:44px;padding:12px 0}.pay .btn{min-height:44px;justify-self:start}
 .pay code{background:#080d16;border:1px solid var(--line2);border-radius:7px;padding:2px 8px;font-size:12.5px;color:var(--text);user-select:all}
 .done{display:grid;gap:10px}
 .done .big{font-size:34px;color:var(--ok);text-align:center}
@@ -380,6 +380,7 @@ const SB_KEY = CFG.supabasePublishableKey || '';
 const HEAD = { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY, 'Content-Type': 'application/json' };
 const REGLAMENTO_VERSION = '2026-11-04';
 const WHATSAPP = CFG.supportWhatsApp || '17872483994';
+const ATH_PAY_URL = window.fptmAthMovilPayUrl?.(CFG.athMovilPayUrl) || '';
 
 // Espejo de public.nac_eventos (sql/nacionales_2026.sql). Solo para pintar:
 // quien valida elegibilidad, horarios, parejas y total es el servidor.
@@ -698,15 +699,23 @@ function renderSummary(){
   const s = $('summary'), j = J();
   if (state.done){
     const d = state.done;
+    const receiptOpen = s.querySelector('#receiptStep')?.open === true;
     const msg = `Hola Joel, envío la evidencia del pago de la inscripción #${d.inscripcion_id} a los Campeonatos Nacionales 2026 de ${j.nombre} (Member ID ${j.member_id}) por ${money(d.total)}.`;
     s.innerHTML = `<div class="done"><div class="big">✓</div><h2 id="paymentHeading" tabindex="-1" style="text-align:center">Inscripción #${esc(d.inscripcion_id)} recibida</h2>
       <p>Estado: <b>Pago pendiente</b></p>
       <div class="lines">${(d.eventos || []).map(e => `<div class="line"><div>${esc(e.nombre)}</div><span class="num">${money(e.precio)}</span></div>`).join('')}</div>
       <div class="total"><span>Total a pagar</span><b class="num">${money(d.total)}</b></div>
-      <div class="pay"><b>Para completar tu inscripción</b><ol>
-        <li>En ATH Móvil, envía <b class="num">${money(d.total)}</b> a <code>/fprtm</code> (ATH Móvil Business).</li>
-        <li>Envía la evidencia del pago (captura de ATH Móvil) a Joel Vega por WhatsApp: <code>787-248-3994</code></li></ol>
-        <a class="btn primary" href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar evidencia por WhatsApp</a></div>
+      <div class="pay">
+        <b>1. Paga a la Federación</b>
+        <p>En ATH Móvil, selecciona «Pagar a un negocio» y envía <b class="num">${money(d.total)}</b> a <code>/FPRTM</code>, no a un número de teléfono.</p>
+        ${ATH_PAY_URL ? `<a id="athPayLink" class="btn primary" href="${esc(ATH_PAY_URL)}" target="_blank" rel="noopener">Abrir ATH Móvil</a>` : ''}
+        <p>Después de pagar, vuelve a esta página.</p>
+        <details id="receiptStep" ${receiptOpen ? 'open' : ''}>
+          <summary>2. Ya pagué: enviar comprobante</summary>
+          <p>Envía la captura del pago a Joel Vega por WhatsApp al 787-248-3994. WhatsApp es solo para el comprobante.</p>
+          <a class="btn" href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
+        </details>
+      </div>
       <p>La inscripción queda <b>pendiente</b> hasta que la FPTM verifique el pago. Cuando se apruebe, quedas inscrito en tus categorías.</p>
       <p>Si cancelas antes del cierre de inscripciones, recibes crédito para el próximo evento de la FPTM. No hay reembolsos.</p>
       <button class="btn" type="button" id="again">Inscribir a otro jugador</button></div>`;
@@ -818,6 +827,7 @@ $('days').addEventListener('input', ev => {
 });
 $('summary').addEventListener('click', ev => {
   if (ev.target.id === 'send') send();
+  if (ev.target.id === 'athPayLink') $('receiptStep').open = true;
   if (ev.target.id === 'again'){ resetPlayer(); state.elig = false; state.rulesRead = false; $('rules').scrollTop = 0; $('q').value = ''; render(); window.scrollTo({top: 0}); }
 });
 
