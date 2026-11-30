@@ -362,7 +362,7 @@ footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);color:v
       </section>
     </div>
 
-    <aside class="summary" id="summary"></aside>
+    <aside class="summary" id="summary" aria-label="Resumen de inscripción"></aside>
   </div>
 
   <footer>
@@ -416,6 +416,8 @@ const EVENTS = [
 ];
 const EV = Object.fromEntries(EVENTS.map(e => [e.id, e]));
 const RATING_STEPS = [1500,1600,1700,1800,1900];
+
+let playerVersion = 0;
 
 const state = {
   abiertas: null, cand: null, matches: [], dob: '', dobErr: '', verifying: false,
@@ -484,8 +486,11 @@ function evaluate(e){
 // ── paso 1: buscar y verificar ──
 async function lookup(){
   const raw = $('q').value, q = normalizeQuery(raw);
+  if (state.sending) return;
   if (q.length < 2){ toast('Escribe el Member ID o al menos 2 letras del nombre.'); return; }
   resetPlayer();
+  const version = playerVersion;
+  render();
   try {
     const url = new URL(SB_URL + '/rest/v1/api_busqueda_membresia');
     url.searchParams.set('select', 'member_id,nombre_completo,club');
@@ -500,27 +505,33 @@ async function lookup(){
     const res = await fetch(url.toString(), { headers: HEAD, cache:'no-store' });
     if (!res.ok) throw new Error('No pudimos buscar en el registro oficial. Intenta otra vez.');
     const rows = await res.json();
+    if (version !== playerVersion) return;
     state.matches = rows;
     if (rows.length === 1) return pickCand(rows[0]);
     render();
     if (!rows.length) toast('No encontramos ese Member ID o nombre en el registro de la FPTM.');
-  } catch (e) { toast(e.message); }
+  } catch (e) { if (version === playerVersion) toast(e.message); }
 }
 function resetPlayer(){
-  Object.assign(state, {elig:false, cand:null, matches:[], dob:'', dobErr:'', v:null, sel:new Set(), partners:{}, pq:{}, pres:{}, presErr:{}, sendErr:'', done:null});
+  playerVersion++;
+  Object.values(pTimers).forEach(clearTimeout);
+  Object.assign(state, {elig:false, verifying:false, showAll:false, cand:null, matches:[], dob:'', dobErr:'', v:null, sel:new Set(), partners:{}, pq:{}, pres:{}, presErr:{}, sendErr:'', done:null});
 }
 function pickCand(p){
   resetPlayer(); state.cand = p; render();
   const d = $('dob'); if (d) d.focus();
 }
 async function verify(dob){
+  if (!state.cand || state.verifying || state.sending) return;
+  const version = playerVersion;
   if (!dob){ state.dobErr = 'Escribe tu fecha de nacimiento.'; renderPlayer(); return; }
   state.verifying = true; state.dobErr = ''; renderPlayer();
   try {
     const r = await rpc('nac_verificar', { p_member_id: state.cand.member_id, p_dob: dob });
+    if (version !== playerVersion) return;
     if (!r.ok){ state.dobErr = r.mensaje; }
     else { state.v = r; state.dob = dob; if (typeof r.abiertas === 'boolean') state.abiertas = r.abiertas; }
-  } catch (e) { state.dobErr = e.message; }
+  } catch (e) { if (version !== playerVersion) return; state.dobErr = e.message; }
   state.verifying = false;
   render();
   const d = $('dob'); if (d && !state.v){ d.value = dob; d.focus(); }
@@ -554,11 +565,10 @@ function renderPlayer(){
   if (j.membresia_ok){
     memb = `<div class="memb ok">✓ Membresía activa hasta el ${esc(fmtDate(j.membresia_vence))}. Cubre todo el torneo.</div>`;
   } else {
-    const renew = new Date(); renew.setFullYear(renew.getFullYear() + 1);
     const href = 'membresia.html?type=renewal&member_id=' + encodeURIComponent(j.member_id);
     memb = j.membresia_vence
       ? `<div class="memb bad"><b>Tu membresía vence el ${esc(fmtDate(j.membresia_vence))}, antes de que termine el torneo (20 de diciembre).</b>
-          <p>Para jugar los Nacionales la membresía tiene que estar vigente todos los días del torneo, aunque hoy aparezcas activo. La membresía dura un año desde que se aprueba: si renuevas ahora, quedará vigente hasta el ${esc(renew.toLocaleDateString('es-PR',{day:'numeric',month:'long',year:'numeric'}))}. Cuando se apruebe la renovación, vuelve aquí para inscribirte.</p>
+          <p>Para jugar los Nacionales la membresía tiene que estar vigente todos los días del torneo, aunque hoy aparezcas activo. La renovación dura un año a partir de su aprobación. Cuando se apruebe la renovación, vuelve aquí para inscribirte.</p>
           <a class="btn primary" href="${href}">Renovar membresía</a></div>`
       : `<div class="memb bad"><b>No tienes membresía activa en la FPTM.</b>
           <p>La membresía es requisito para jugar los Nacionales. Completa primero el proceso de membresía ($20.00). Cuando se apruebe, vuelve aquí para inscribirte.</p>
@@ -590,6 +600,7 @@ function rulesGate(){
 
 // ── paso 3: categorías ──
 function toggle(id){
+  if (state.sending || state.done) return;
   if (!state.elig){ toast('Lee y acepta primero el reglamento (paso 2).'); return; }
   const e = EV[id], r = evaluate(e);
   if (r.st === 'selected'){
@@ -608,6 +619,7 @@ function renderDays(){
   const host = $('days'), j = J();
   const on = !!(j && j.membresia_ok && state.elig);
   $('step3').classList.toggle('off', !on);
+  $('showAll').checked = state.showAll;
   if (!j || !j.membresia_ok){ host.innerHTML = '<p class="empty">Busca y verifica al jugador para ver sus categorías.</p>'; return; }
   if (!state.elig){ host.innerHTML = '<p class="empty">Lee y acepta el reglamento (paso 2) para escoger categorías.</p>'; return; }
   host.innerHTML = DAYS.map(d => {
@@ -663,12 +675,15 @@ function searchPartner(evId){
   const q = state.pq[evId] || '';
   delete state.pres[evId]; delete state.presErr[evId];
   if (normalizeQuery(q).length < 2) return;
+  const version = playerVersion;
+  const current = () => version === playerVersion && state.sel.has(evId) && state.pq[evId] === q;
   pTimers[evId] = setTimeout(async () => {
+    if (!current()) return;
     try {
       const r = await rpc('nac_parejas', { p_member_id: J().member_id, p_dob: state.dob, p_evento: evId, p_q: q });
-      if ((state.pq[evId] || '') !== q) return;
+      if (!current()) return;
       if (!r.ok) state.presErr[evId] = r.mensaje; else state.pres[evId] = r.parejas || [];
-    } catch (e) { state.presErr[evId] = e.message; }
+    } catch (e) { if (!current()) return; state.presErr[evId] = e.message; }
     rerenderKeepingFocus();
   }, 300);
 }
@@ -684,7 +699,8 @@ function renderSummary(){
   if (state.done){
     const d = state.done;
     const msg = `Hola Joel, envío la evidencia del pago de la inscripción #${d.inscripcion_id} a los Campeonatos Nacionales 2026 de ${j.nombre} (Member ID ${j.member_id}) por ${money(d.total)}.`;
-    s.innerHTML = `<div class="done"><div class="big">✓</div><h2 style="text-align:center">Inscripción #${esc(d.inscripcion_id)} recibida</h2>
+    s.innerHTML = `<div class="done"><div class="big">✓</div><h2 id="paymentHeading" tabindex="-1" style="text-align:center">Inscripción #${esc(d.inscripcion_id)} recibida</h2>
+      <p>Estado: <b>Pago pendiente</b></p>
       <div class="lines">${(d.eventos || []).map(e => `<div class="line"><div>${esc(e.nombre)}</div><span class="num">${money(e.precio)}</span></div>`).join('')}</div>
       <div class="total"><span>Total a pagar</span><b class="num">${money(d.total)}</b></div>
       <div class="pay"><b>Para completar tu inscripción</b><ol>
@@ -692,7 +708,7 @@ function renderSummary(){
         <li>Envía la evidencia del pago (captura de ATH Móvil) a Joel Vega por WhatsApp: <code>787-248-3994</code></li></ol>
         <a class="btn primary" href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar evidencia por WhatsApp</a></div>
       <p>La inscripción queda <b>pendiente</b> hasta que la FPTM verifique el pago. Cuando se apruebe, quedas inscrito en tus categorías.</p>
-      <p>Cancelaciones antes del 4 de diciembre reciben crédito para el próximo evento de la FPTM. No hay reembolsos.</p>
+      <p>Si cancelas antes del cierre de inscripciones, recibes crédito para el próximo evento de la FPTM. No hay reembolsos.</p>
       <button class="btn" type="button" id="again">Inscribir a otro jugador</button></div>`;
     return;
   }
@@ -710,16 +726,18 @@ function renderSummary(){
       <span class="${state.elig ? 'yes' : 'no'}">${state.elig ? '✓' : '•'} Reglamento aceptado</span>
       <span class="${sel.length ? 'yes' : 'no'}">${sel.length ? '✓' : '•'} Al menos una categoría</span>
       ${missing.length ? `<span class="no">• Escoge pareja para ${missing.map(e => esc(e.n)).join(', ')}</span>` : ''}
-      ${state.abiertas === false ? '<span class="no">• Las inscripciones están cerradas</span>' : ''}
+      ${state.abiertas === false ? '<span class="no">• Las inscripciones están cerradas</span>' : state.abiertas === null ? '<span class="no">• Falta verificar si las inscripciones están abiertas</span>' : ''}
     </div>
-    ${state.sendErr ? `<div class="err">${esc(state.sendErr)}</div>` : ''}
+    ${state.sendErr ? `<div class="err" id="sendError" tabindex="-1" role="alert">${esc(state.sendErr)}</div>` : ''}
     <button class="btn primary" type="button" id="send" ${ready ? '' : 'disabled'}>${state.sending ? 'Enviando…' : 'Enviar inscripción'}</button>
     <p class="hint" style="margin:0">Después de enviar verás el total y cómo pagar por ATH Móvil.</p>`;
 }
 
 async function send(){
   const j = J();
-  const eventos = EVENTS.filter(e => state.sel.has(e.id)).map(e => e.k === 'dobles'
+  const selected = EVENTS.filter(e => state.sel.has(e.id));
+  if (state.sending || state.done || state.abiertas !== true || !j?.membresia_ok || !state.elig || !selected.length || selected.some(e => e.k === 'dobles' && !state.partners[e.id])) return;
+  const eventos = selected.map(e => e.k === 'dobles'
     ? { evento: e.id, pareja: state.partners[e.id].member_id } : { evento: e.id });
   state.sending = true; state.sendErr = ''; renderSummary();
   try {
@@ -727,13 +745,23 @@ async function send(){
     if (!r.ok) state.sendErr = r.mensaje || 'No se pudo completar la inscripción.';
     else {
       state.done = r; state.sel = new Set(); state.partners = {}; state.pq = {}; state.pres = {};
-      // Refresca lo inscrito para que las categorías salgan como "Pago pendiente"
-      try { const v = await rpc('nac_verificar', { p_member_id: j.member_id, p_dob: state.dob }); if (v.ok) state.v = v; } catch (_) {}
-      window.scrollTo({top: 0, behavior: 'smooth'});
+      // Show the payment steps immediately; the verified category list can refresh separately.
+      const version = playerVersion;
+      rpc('nac_verificar', { p_member_id: j.member_id, p_dob: state.dob }).then(v => {
+        if (v.ok && version === playerVersion && state.done) {
+          state.v = v;
+          renderPlayer(); renderDays();
+        }
+      }).catch(() => {});
     }
   } catch (e) { state.sendErr = e.message; }
   state.sending = false;
   render();
+  const outcome = $(state.done ? 'paymentHeading' : 'sendError');
+  if (outcome) {
+    outcome.focus({preventScroll:true});
+    outcome.scrollIntoView({block:'start'});
+  }
 }
 
 function renderBanner(){
@@ -742,7 +770,7 @@ function renderBanner(){
   d.classList.toggle('off', state.abiertas === false);
   d.querySelector('span').textContent = state.abiertas === false
     ? 'Inscripciones cerradas'
-    : 'Abiertas hasta el viernes 4 de diciembre, 11:00 p.m.';
+    : state.abiertas === true ? 'Abiertas hasta el viernes 4 de diciembre, 11:00 p.m.' : 'Cierre previsto: viernes 4 de diciembre, 11:00 p.m.';
   b.hidden = state.abiertas !== false;
   b.textContent = 'Las inscripciones no están abiertas en este momento. Puedes verificar tus datos y revisar el reglamento; para dudas, contacta a Joel Vega (787-248-3994).';
 }
@@ -757,7 +785,7 @@ $('matches').addEventListener('click', ev => {
 });
 $('playerBox').addEventListener('submit', ev => { if (ev.target.id !== 'dobForm') return; ev.preventDefault(); verify($('dob').value); });
 $('playerBox').addEventListener('click', ev => {
-  if (ev.target.id === 'notMe'){ resetPlayer(); $('q').value = ''; render(); $('q').focus(); }
+  if (ev.target.id === 'notMe' && !state.sending){ resetPlayer(); $('q').value = ''; render(); $('q').focus(); }
 });
 $('rules').addEventListener('scroll', ev => {
   const el = ev.target;
@@ -765,12 +793,14 @@ $('rules').addEventListener('scroll', ev => {
 });
 $('eligLbl').addEventListener('click', ev => { if (!state.rulesRead){ ev.preventDefault(); toast('Desliza el reglamento hasta el final para poder aceptarlo.'); } });
 $('elig').addEventListener('change', ev => {
+  if (state.sending || state.done){ ev.target.checked = state.elig; return; }
   state.elig = ev.target.checked;
   if (!state.elig){ state.sel = new Set(); state.partners = {}; }
   render();
 });
 $('showAll').addEventListener('change', ev => { state.showAll = ev.target.checked; renderDays(); });
 $('days').addEventListener('click', ev => {
+  if (state.sending || state.done) return;
   const pick = ev.target.closest('[data-pick]');
   if (pick){
     const [eid, cid] = pick.dataset.pick.split(':');
@@ -783,7 +813,7 @@ $('days').addEventListener('click', ev => {
   const b = ev.target.closest('.ev'); if (b) toggle(b.dataset.id);
 });
 $('days').addEventListener('input', ev => {
-  const i = ev.target.closest('[data-pq]'); if (!i) return;
+  const i = ev.target.closest('[data-pq]'); if (!i || state.sending || state.done) return;
   state.pq[i.dataset.pq] = i.value; searchPartner(i.dataset.pq); rerenderKeepingFocus();
 });
 $('summary').addEventListener('click', ev => {
