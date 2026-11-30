@@ -425,7 +425,7 @@ const state = {
   v: null,                 // respuesta de nac_verificar
   rulesRead: false, elig: false, showAll: false,
   sel: new Set(), partners: {}, pq: {}, pres: {}, presErr: {},
-  sending: false, sendErr: '', done: null, receiptOpen: false,
+  sending: false, sendErr: '', done: null,
 };
 
 // ── utilidades ──
@@ -516,7 +516,7 @@ async function lookup(){
 function resetPlayer(){
   playerVersion++;
   Object.values(pTimers).forEach(clearTimeout);
-  Object.assign(state, {elig:false, verifying:false, showAll:false, cand:null, matches:[], dob:'', dobErr:'', v:null, sel:new Set(), partners:{}, pq:{}, pres:{}, presErr:{}, sendErr:'', done:null, receiptOpen:false});
+  Object.assign(state, {elig:false, verifying:false, showAll:false, cand:null, matches:[], dob:'', dobErr:'', v:null, sel:new Set(), partners:{}, pq:{}, pres:{}, presErr:{}, sendErr:'', done:null});
 }
 function pickCand(p){
   resetPlayer(); state.cand = p; render();
@@ -699,6 +699,7 @@ function renderSummary(){
   const s = $('summary'), j = J();
   if (state.done){
     const d = state.done;
+    const receiptOpen = s.querySelector('#receiptStep')?.open === true;
     const msg = `Hola Joel, envío la evidencia del pago de la inscripción #${d.inscripcion_id} a los Campeonatos Nacionales 2026 de ${j.nombre} (Member ID ${j.member_id}) por ${money(d.total)}.`;
     s.innerHTML = `<div class="done"><div class="big">✓</div><h2 id="paymentHeading" tabindex="-1" style="text-align:center">Inscripción #${esc(d.inscripcion_id)} recibida</h2>
       <p>Estado: <b>Pago pendiente</b></p>
@@ -709,7 +710,7 @@ function renderSummary(){
         <p>En ATH Móvil, selecciona «Pagar a un negocio» y envía <b class="num">${money(d.total)}</b> a <code>/FPRTM</code>, no a un número de teléfono.</p>
         ${ATH_PAY_URL ? `<a id="athPayLink" class="btn primary" href="${esc(ATH_PAY_URL)}" target="_blank" rel="noopener">Abrir ATH Móvil</a>` : ''}
         <p>Después de pagar, vuelve a esta página.</p>
-        <details id="receiptStep" ${state.receiptOpen ? 'open' : ''}>
+        <details id="receiptStep" ${receiptOpen ? 'open' : ''}>
           <summary>2. Ya pagué: enviar comprobante</summary>
           <p>Envía la captura del pago a Joel Vega por WhatsApp al 787-248-3994. WhatsApp es solo para el comprobante.</p>
           <a class="btn" href="https://wa.me/${esc(WHATSAPP)}?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
@@ -824,12 +825,9 @@ $('days').addEventListener('input', ev => {
   const i = ev.target.closest('[data-pq]'); if (!i || state.sending || state.done) return;
   state.pq[i.dataset.pq] = i.value; searchPartner(i.dataset.pq); rerenderKeepingFocus();
 });
-$('summary').addEventListener('toggle', ev => {
-  if (ev.target.id === 'receiptStep' && ev.target.isConnected) state.receiptOpen = ev.target.open;
-}, true);
 $('summary').addEventListener('click', ev => {
   if (ev.target.id === 'send') send();
-  if (ev.target.id === 'athPayLink'){ state.receiptOpen = true; $('receiptStep').open = true; }
+  if (ev.target.id === 'athPayLink') $('receiptStep').open = true;
   if (ev.target.id === 'again'){ resetPlayer(); state.elig = false; state.rulesRead = false; $('rules').scrollTop = 0; $('q').value = ''; render(); window.scrollTo({top: 0}); }
 });
 
