@@ -96,3 +96,24 @@ test('membership screens identify the federation, including the receipt message'
   const whatsApp = membership.match(/href="(https:\/\/wa\.me\/[^"]+)"/)[1];
   assert.match(new URL(whatsApp).searchParams.get('text'), /membresía de la Federación Puertorriqueña de Tenis de Mesa/);
 });
+
+test('only a provider-generated payment link is accepted; WhatsApp is never a payment link', () => {
+  const ctx = vm.createContext({ window: {}, URL });
+  vm.runInContext(fs.readFileSync('membership-config.js', 'utf8'), ctx);
+  const safeUrl = ctx.window.fptmAthMovilPayUrl;
+  const valid = 'https://pagos.athmovilapp.com/pagoPorCodigo.html?id=00000000-0000-4000-8000-000000000001';
+  assert.equal(safeUrl(valid), valid);
+  for (const url of [undefined, '', 'javascript:alert(1)', 'https://wa.me/17872483994',
+    valid.replace('https:', 'http:'), valid.replace('.com/', '.com.example.org/'),
+    valid.replace('/pagoPorCodigo.html', '/index.html'), valid + '&next=https://wa.me/',
+    valid.replace('pagos.', 'example@pagos.')]) assert.equal(safeUrl(url), '');
+});
+
+test('Nacionales payment fallback keeps the amount and /FPRTM without a WhatsApp payment button', () => {
+  const app = setup();
+  app.run(`Object.assign(state,{v:{jugador:{nombre:'Ana Prueba',member_id:101}},done:{inscripcion_id:987,total:40}}); renderSummary()`);
+  const summary = app.el('summary').innerHTML;
+  assert.match(summary, /Pagar a un negocio.*\$40\.00.*\/FPRTM/);
+  assert.doesNotMatch(summary, /id="athPayLink"/);
+  assert.match(summary, /<details id="receiptStep"\s*>[\s\S]+Ya pagué:[\s\S]+https:\/\/wa\.me\/17872483994/);
+});

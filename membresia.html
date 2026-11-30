@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Membresía federativa · Federación Puertorriqueña de Tenis de Mesa</title>
 <link rel="icon" href="fprtm-logo.jpg" type="image/jpeg">
-<script src="membership-config.js"></script>
+<script src="membership-config.js?v=ath-pasos-1"></script>
 <style>
 :root{--bg:#070b13;--panel:#0d121d;--line:#202838;--text:#f7f8fb;--muted:#9aa5b6;--aqua:#00e5c0;--danger:#ff6b7a;--ok:#65d99a}
 *{box-sizing:border-box}
@@ -43,10 +43,9 @@ textarea{min-height:85px;resize:vertical}
 .payment-sub{font-size:11px;color:var(--muted);line-height:1.45;margin-top:4px}
 .payment-amount{font-size:18px;font-weight:850;color:var(--aqua);white-space:nowrap}
 .payment-actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px}
-.pay-link{display:inline-flex;align-items:center;justify-content:center;border-radius:10px;padding:11px 14px;background:var(--aqua);color:#04110f;text-decoration:none;font-size:12px;font-weight:850}
-.pay-link.disabled{opacity:.45;pointer-events:none}
-.payment-disabled{font-size:11px;color:var(--muted)}
-.payment-ref{display:none;margin-top:14px}.payment-ref.show{display:block}
+.pay-link{display:inline-flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;padding:11px 14px;background:var(--aqua);color:#04110f;text-decoration:none;font-size:12px;font-weight:850}
+.pay-link[hidden]{display:none}.pay-link.secondary{color:var(--text);background:transparent;border:1px solid var(--line)}
+.payment-ref{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}.payment-ref summary{cursor:pointer;font-weight:750;min-height:44px;padding:10px 0}
 button{width:100%;border:none;border-radius:12px;background:var(--aqua);color:#04110f;padding:14px;font-weight:850;font-size:15px;cursor:pointer;margin-top:20px}
 button:disabled{opacity:.55;cursor:not-allowed}
 .status{display:none;padding:13px;border-radius:10px;margin-top:14px;font-size:13px}.status.show{display:block}.status.ok{background:rgba(101,217,154,.1);color:var(--ok);border:1px solid rgba(101,217,154,.25)}.status.err{background:rgba(255,107,122,.1);color:var(--danger);border:1px solid rgba(255,107,122,.25)}
@@ -112,32 +111,33 @@ footer{margin-top:30px;color:var(--muted);font-size:11px;display:flex;justify-co
       <textarea id="notes" placeholder="Alguna información que debamos conocer"></textarea>
     </div>
 
-    <div class="payment-card">
+    <div class="payment-card" id="paymentCard">
       <div class="payment-top">
         <div>
           <div class="payment-title">Pago de membresía federativa</div>
-          <div class="payment-sub" id="paymentDescription">Completa el pago en ATH Móvil y envía la confirmación a Joel Vega.</div>
+          <div class="payment-sub">1. En ATH Móvil, elige «Pagar a un negocio».</div>
           <div class="payment-sub" id="paymentDestination" style="margin-top:6px;font-weight:800;color:#f7f8fb"></div>
         </div>
         <div class="payment-amount" id="paymentAmount">Por confirmar</div>
       </div>
       <div class="payment-actions">
-        <a id="payLink" class="pay-link disabled" href="#" target="_blank" rel="noopener">Pagar con ATH Móvil</a>
-        <span id="paymentDisabled" class="payment-disabled">Pago aún no habilitado</span>
+        <a id="payLink" class="pay-link" target="_blank" rel="noopener" hidden>Abrir ATH Móvil</a>
+        <span class="payment-sub">Paga a /FPRTM, no a un número de teléfono. Después de pagar, vuelve a este formulario.</span>
       </div>
-      <div id="paymentRefWrap" class="payment-ref show">
+      <details id="paymentRefWrap" class="payment-ref">
+        <summary>2. Ya pagué: enviar comprobante</summary>
+        <p class="hint">Envía la captura del pago a Joel Vega por WhatsApp al 787-248-3994. WhatsApp es solo para el comprobante.</p>
         <div class="payment-actions">
-          <a class="pay-link" href="https://wa.me/17872483994?text=Hola%20Joel%2C%20envio%20la%20confirmacion%20del%20pago%20de%20membres%C3%ADa%20de%20la%20Federaci%C3%B3n%20Puertorrique%C3%B1a%20de%20Tenis%20de%20Mesa%20por%20%2420." target="_blank" rel="noopener">Enviar confirmación a Joel Vega</a>
+          <a class="pay-link secondary" href="https://wa.me/17872483994?text=Hola%20Joel%2C%20envio%20la%20confirmacion%20del%20pago%20de%20membres%C3%ADa%20de%20la%20Federaci%C3%B3n%20Puertorrique%C3%B1a%20de%20Tenis%20de%20Mesa%20por%20%2420." target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
         </div>
-        <span class="hint">Envía por WhatsApp la captura o evidencia del pago a Joel Vega · 787-248-3994.</span>
         <div class="check" style="margin-top:12px">
           <input id="proofSentToJoel" type="checkbox">
           <label for="proofSentToJoel">Confirmo que ya envié la evidencia del pago a Joel Vega.</label>
         </div>
-      </div>
+      </details>
     </div>
 
-    <div class="notice">La solicitud se envía para revisión de la Federación. El pago de $20 se realiza a /FPRTM y la evidencia se envía directamente a Joel Vega para verificación.</div>
+    <div class="notice">La membresía queda pendiente hasta que la Federación revise tu solicitud.</div>
     <button id="submitBtn" type="submit">Enviar solicitud</button>
     <div id="status" class="status" tabindex="-1"></div>
   </form>
@@ -158,7 +158,6 @@ function ensureSupabaseConfig(){
   if(!SUPABASE_URL||!SUPABASE_KEY) throw new Error('La configuración pública de membresía no está disponible.');
 }
 const paymentEnabled=CFG.paymentEnabled===true;
-const paymentReferenceRequired=paymentEnabled&&CFG.referenceRequired===true;
 const params=new URLSearchParams(location.search);
 const type=params.get('type')==='renewal'?'renewal':'new';
 const $=id=>document.getElementById(id);
@@ -190,24 +189,12 @@ function money(v){
 $('paymentAmount').textContent=money(CFG.annualFee);
 $('paymentDestination').textContent=CFG.athMovilDisplay?'Destino: '+CFG.athMovilDisplay:'';
 
-if(paymentEnabled){
-  $('paymentDescription').textContent='Paga $20 a /FPRTM y envía la confirmación del pago a Joel Vega por WhatsApp.';
-  if(CFG.athMovilPayUrl){
-    $('payLink').href=CFG.athMovilPayUrl;
-    $('payLink').classList.remove('disabled');
-    $('paymentDisabled').style.display='none';
-  }else{
-    $('payLink').style.display='none';
-    $('paymentDisabled').textContent=CFG.athMovilDisplay
-      ? 'Abre ATH Móvil y envía el pago a '+CFG.athMovilDisplay
-      : 'Completa el pago en ATH Móvil';
-  }
-  if(paymentReferenceRequired){
-    $('paymentRefWrap').classList.add('show');
-  }
-}else{
-  $('payLink').classList.add('disabled');
-  $('payLink').setAttribute('aria-disabled','true');
+$('paymentCard').hidden=!paymentEnabled;
+const athPayUrl=window.fptmAthMovilPayUrl?.(CFG.athMovilPayUrl) || '';
+if(paymentEnabled && athPayUrl){
+  $('payLink').href=athPayUrl;
+  $('payLink').hidden=false;
+  $('payLink').addEventListener('click',()=>{ $('paymentRefWrap').open=true; });
 }
 
 $('isMinor').addEventListener('change',()=>{
@@ -371,6 +358,8 @@ $('membershipForm').addEventListener('submit',async e=>{
     }
   }
   if(paymentEnabled&&!$('proofSentToJoel').checked){
+    $('paymentRefWrap').open=true;
+    $('proofSentToJoel').focus();
     status.textContent='Antes de enviar, confirma que ya enviaste la evidencia del pago a Joel Vega por WhatsApp.';
     status.className='status err show';
     return;
@@ -412,6 +401,7 @@ $('membershipForm').addEventListener('submit',async e=>{
       : (type==='renewal'?'Renovación enviada correctamente. El pago queda pendiente.':'Solicitud de membresía enviada correctamente. El pago queda pendiente.');
     status.className='status ok show';
     $('membershipForm').reset();
+    $('paymentRefWrap').open=false;
     $('existingPlayerId').value='';
     $('guardian').classList.remove('show');
     $('selectedBox').classList.remove('show');
