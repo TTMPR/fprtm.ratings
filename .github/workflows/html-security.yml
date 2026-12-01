@@ -29,3 +29,5 @@ jobs:
         run: node --test tests/membership-renewal.node.cjs
       - name: Validate Nacionales registration and ATH Móvil routing
         run: node --test tests/nacionales-registration.node.cjs
+      - name: Validate PRBSA directory and school tags
+        run: node --test tests/prbsa.node.cjs
