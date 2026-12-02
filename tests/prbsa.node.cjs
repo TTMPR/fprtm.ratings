@@ -5,11 +5,9 @@ const vm = require('node:vm');
 const legacy = fs.readFileSync('legacy.html', 'utf8');
 const home = fs.readFileSync('index.html', 'utf8');
 
-test('PRBSA is reachable from the home page, desktop nav and clubs', () => {
-  assert.match(home, /href="legacy\.html#prbsa"/);
-  assert.match(legacy, /id="sbPRBSA" onclick="showPage\('prbsa'\)"/);
-  assert.match(legacy, /href="#prbsa">PRBSA/);
-  assert.match(legacy, /prbsa:\s+'prbsaPage'/);
+test('PRBSA adds no new public section or navigation', () => {
+  assert.doesNotMatch(home, /PRBSA|legacy\.html#prbsa/i);
+  assert.doesNotMatch(legacy, /id="(?:prbsaPage|sbPRBSA)"|href="#prbsa"/i);
 });
 
 test('PRBSA is a school, and existing school and club options remain distinct', () => {
@@ -18,7 +16,6 @@ test('PRBSA is a school, and existing school and club options remain distinct', 
   const source = legacy.slice(start, legacy.indexOf('\n}', end) + 2);
   for (const [value, expected] of [
     ['PRBSA', { escuela: 'PRBSA', club: null }],
-    ['Puerto Rico Bilingual Sports Academy', { escuela: 'PRBSA', club: null }],
     ['ECEDAO', { escuela: 'ECEDAO', club: null }],
     ['Morovis Table Tennis Club', { escuela: null, club: 'Morovis Table Tennis Club' }],
   ]) {
@@ -27,8 +24,8 @@ test('PRBSA is a school, and existing school and club options remain distinct', 
   }
 });
 
-test('roster reads the approved public view and renders the school as text', () => {
-  assert.match(legacy, /sbGet\('api_jugadores',\s*'\?select=member_id,nombre,apellido,sexo,club,escuela,rating,rating_inicio,membresia_vence'\s*\+\s*'&escuela=eq\.PRBSA/);
+test('PRBSA uses the existing generic profile school badge and admin dropdown', () => {
+  assert.match(legacy, /const escuelaVal = player\.escuela/);
   assert.match(legacy, /escuelaEl\.textContent = escuelaVal/);
-  assert.match(legacy, /showProfile\(player, 'prbsa'\)/);
+  assert.match(legacy, /ESCUELAS_LIST\.includes\(currentEscuela\)/);
 });
