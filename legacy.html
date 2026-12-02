@@ -1291,22 +1291,6 @@
     color: var(--muted); font-size: 13px;
   }
 
-  .school-page { max-width: 864px; margin: 0 auto; padding: 20px 16px 96px; }
-  .school-directory-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); margin-bottom: 12px; }
-  .school-hero { background: var(--card2); border: 1px solid var(--border); border-radius: 16px; padding: clamp(20px, 4vw, 36px); }
-  .school-hero h1 { margin: 8px 0; line-height: 1.2; font-size: clamp(24px, 5vw, 38px); }
-  .school-hero p, #prbsaStatus, .school-player-club { color: var(--muted); }
-  .school-hero p { margin: 0; }
-  .school-badge { display: inline-block; border: 1px solid var(--accent); border-radius: 999px; padding: 3px 10px; color: var(--accent); font-size: 11px; font-weight: 700; }
-  #prbsaStatus { font-size: 13px; margin: 18px 0 8px; }
-  .school-roster { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
-  .school-player { width: 100%; min-height: 60px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 16px; text-align: left; color: var(--text); background: var(--card2); border: 1px solid var(--border); border-radius: 12px; font: inherit; cursor: pointer; }
-  .school-player:hover, .school-player:focus-visible { border-color: var(--accent); }
-  .school-player-name { display: block; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
-  .school-player-club { display: block; margin-top: 4px; font-size: 12px; overflow-wrap: anywhere; }
-  .school-player-rating { flex-shrink: 0; font-weight: 700; }
-  #prbsaRetry[hidden] { display: none; }
-
   /* ─── MOBILE BOTTOM NAV ─── */
   .bottom-nav {
     display: none;
@@ -1812,10 +1796,6 @@
       <span class="sb-icon">🏅</span>
       <span class="sb-label">Clubes</span>
     </button>
-    <button class="sb-btn" id="sbPRBSA" onclick="showPage('prbsa')">
-      <span class="sb-icon" aria-hidden="true">🎓</span>
-      <span class="sb-label">PRBSA</span>
-    </button>
     <button class="sb-btn" id="sbTorneos" onclick="showPage('torneosList')">
       <span class="sb-icon">🏓</span>
       <span class="sb-label">Torneos</span>
@@ -1968,7 +1948,6 @@
   <div id="clubesListView" style="padding:20px 16px 80px;max-width:960px;margin:0 auto">
     <h1 style="font-family:'Orbitron',monospace;font-size:20px;letter-spacing:2px;font-weight:700;margin-bottom:2px">CLUBES</h1>
     <div style="font-size:13px;color:var(--muted);margin-bottom:20px">Federación Puertorriqueña de Tenis de Mesa · <span id="clubesTotalJugadores"></span></div>
-    <a class="school-directory-link" href="#prbsa">PRBSA · Puerto Rico Bilingual Sports Academy →</a>
     <div id="clubesGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px"></div>
   </div>
   <!-- Club profile -->
@@ -1978,18 +1957,6 @@
     <div id="clubProfilePlayers"></div>
   </div>
 </div>
-
-<section id="prbsaPage" role="main" class="page school-page" style="display:none" aria-labelledby="prbsaTitle">
-  <a class="school-directory-link" href="./">← Inicio</a>
-  <div class="school-hero">
-    <span class="school-badge">PRBSA</span>
-    <h1 id="prbsaTitle">Puerto Rico Bilingual Sports Academy</h1>
-    <p>Jugadores de tenis de mesa</p>
-  </div>
-  <p id="prbsaStatus" role="status"></p>
-  <ul id="prbsaRoster" class="school-roster"></ul>
-  <button id="prbsaRetry" class="back-btn" type="button" hidden>Reintentar</button>
-</section>
 
 <!-- ══════════════════════════════════════════
      PAGE: NOTICIAS (blog)
@@ -2019,7 +1986,7 @@
 ═══════════════════════════════════════════ -->
 <div id="profilePage" role="main" class="page">
   <div class="container" style="padding-bottom:0">
-    <button id="profileBack" class="back-btn" onclick="backToRankings()">← Volver a Rankings</button>
+    <button class="back-btn" onclick="backToRankings()">← Volver a Rankings</button>
   </div>
 
   <div class="profile-hero">
@@ -5613,7 +5580,6 @@ const pages = {
   calculator:     'calculatorPage',
   subir:          'subirPage',
   clubes:         'clubesPage',
-  prbsa:          'prbsaPage',
   noticias:       'noticiasPage',
   torneosList:    'torneosListPage',
   torneoEvento:   'torneoEventoPage',
@@ -5630,7 +5596,6 @@ const navIdMap = {
   hallofame:    { sb: 'sbHallOfFame',    bn: 'bnHallOfFame' },
   calculator:   { sb: 'sbCalculator',    bn: 'bnCalculator' },
   clubes:       { sb: 'sbClubes',        bn: 'bnClubes' },
-  prbsa:        { sb: 'sbPRBSA',         bn: 'bnClubes' },
   noticias:     { sb: 'sbNoticias',      bn: 'bnNoticias' },
   torneosList:  { sb: 'sbTorneos',       bn: 'bnTorneos' },
   torneoEvento: { sb: 'sbTorneos',       bn: 'bnTorneos' },
@@ -5640,7 +5605,7 @@ const navIdMap = {
 };
 
 // Pages that get their own shareable URL (#hash)
-const HASH_PAGES = new Set(['ratings', 'hallofame', 'calculator', 'clubes', 'prbsa', 'noticias', 'torneosList', 'inscripciones', 'membresia', 'admin']);
+const HASH_PAGES = new Set(['ratings', 'hallofame', 'calculator', 'clubes', 'noticias', 'torneosList', 'inscripciones', 'membresia', 'admin']);
 let _currentPageKey = 'ratings';
 
 // Per-view titles (SEO + browser history)
@@ -5651,7 +5616,6 @@ const PAGE_TITLES = {
   calculator:     'Simulador de Rating',
   subir:          'Subir Torneo',
   clubes:         'Clubes',
-  prbsa:          'PRBSA',
   noticias:       'Noticias',
   torneosList:    'Torneos',
   torneoEvento:   'Torneo',
@@ -5725,7 +5689,6 @@ function showPage(key) {
   if (key === 'hallofame') openRankings();
   // Load clubs page
   if (key === 'clubes') renderClubesPage();
-  if (key === 'prbsa') void renderPrbsaPage();
   // Load noticias page
   if (key === 'noticias') renderNoticiasPage();
 }
@@ -5865,11 +5828,7 @@ function loadMorePlayers() {
 // ══════════════════════════════════════════
 // PLAYER PROFILE — real data from DB
 // ══════════════════════════════════════════
-let profileReturnPage = 'ratings';
-async function showProfile(player, returnPage = 'ratings') {
-  profileReturnPage = returnPage;
-  document.getElementById('profileBack').textContent =
-    returnPage === 'prbsa' ? '← Volver a PRBSA' : '← Volver a Rankings';
+async function showProfile(player) {
   // Reset tabs to overview
   document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
   document.querySelectorAll('.ptab-content').forEach(c => c.classList.remove('active'));
@@ -5916,7 +5875,7 @@ async function showProfile(player, returnPage = 'ratings') {
   document.getElementById('profileRating').textContent = player.rating;
   document.getElementById('profileCategory').textContent =
     [player.cat, player.sex, player.age ? player.age + ' años' : ''].filter(Boolean).join(' · ');
-  document.getElementById('ovRank').textContent        = player.rank == null ? '—' : '#' + player.rank;
+  document.getElementById('ovRank').textContent        = '#' + player.rank;
   document.getElementById('startRating').textContent   = player.ratingStart || player.rating;
   document.getElementById('currentRating').textContent = player.rating;
 
@@ -6241,7 +6200,7 @@ function updateProgressChart(parts, torneoMeta) {
   });
 }
 
-function backToRankings() { showPage(profileReturnPage); }
+function backToRankings() { showPage('ratings'); }
 
 // ══════════════════════════════════════════
 // HALL OF FAME — Rankings by Category
@@ -6323,60 +6282,6 @@ function getTop10(catId, sex) {
 function showClubesListView() {
   document.getElementById('clubesListView').style.display = '';
   document.getElementById('clubProfileView').style.display = 'none';
-}
-
-let prbsaRequest = 0;
-async function renderPrbsaPage() {
-  const request = ++prbsaRequest;
-  const status = document.getElementById('prbsaStatus');
-  const roster = document.getElementById('prbsaRoster');
-  const retry = document.getElementById('prbsaRetry');
-  status.textContent = 'Cargando jugadores…';
-  roster.replaceChildren();
-  retry.hidden = true;
-  retry.onclick = () => void renderPrbsaPage();
-
-  try {
-    const rows = await sbGet('api_jugadores',
-      '?select=member_id,nombre,apellido,sexo,club,escuela,rating,rating_inicio,membresia_vence' +
-      '&escuela=eq.PRBSA&order=rating.desc.nullslast,apellido.asc,nombre.asc,member_id.asc');
-    if (request !== prbsaRequest) return;
-    for (const row of rows) {
-      const player = {
-        id: row.member_id, name: [row.nombre, row.apellido].filter(Boolean).join(' '),
-        escuela: row.escuela, club: row.club, sex: row.sexo,
-        rating: row.rating, ratingStart: row.rating_inicio, member: true, expDate: row.membresia_vence,
-        rank: RANK_BY_ID[row.member_id] ?? null
-      };
-      const li = document.createElement('li');
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'school-player';
-      const info = document.createElement('span');
-      const name = document.createElement('span');
-      name.className = 'school-player-name';
-      name.textContent = player.name;
-      info.append(name);
-      if (player.club) {
-        const club = document.createElement('span');
-        club.className = 'school-player-club';
-        club.textContent = player.club;
-        info.append(club);
-      }
-      const rating = document.createElement('span');
-      rating.className = 'school-player-rating';
-      rating.textContent = player.rating == null ? 'Sin rating' : Number(player.rating).toLocaleString('en-PR');
-      button.append(info, rating);
-      button.addEventListener('click', () => void showProfile(player, 'prbsa'));
-      li.append(button);
-      roster.append(li);
-    }
-    status.textContent = rows.length ? `${rows.length} ${rows.length === 1 ? 'jugador' : 'jugadores'}` : 'No hay jugadores registrados en PRBSA.';
-  } catch {
-    if (request !== prbsaRequest) return;
-    status.textContent = 'No se pudieron cargar los jugadores de PRBSA.';
-    retry.hidden = false;
-  }
 }
 
 function renderClubesPage() {
@@ -11279,7 +11184,6 @@ function normalizeClub(raw) {
   if (ESCUELAS_LIST.includes(s)) return { club: null, escuela: s };
   const l = s.toLowerCase();
   // Escuelas (check before clubs — more specific)
-  if (/\bprbsa\b|puerto\s+rico\s+bilingual\s+sports\s+academy/.test(l)) return { club: null, escuela: 'PRBSA' };
   if (/ecedao/.test(l))                              return { club: null, escuela: 'ECEDAO' };
   if (/\bfmc\b/.test(l))                             return { club: null, escuela: 'FMC' };
   if (/ed\.?\s*san\s*juan|deportes\s*san\s*juan/.test(l)) return { club: null, escuela: 'Escuela de Deportes de San Juan' };
