@@ -193,11 +193,11 @@ $$;
 CREATE OR REPLACE FUNCTION internal_security.nac_fin_torneo()
 RETURNS DATE LANGUAGE sql IMMUTABLE SET search_path = '' AS $$ SELECT DATE '2026-12-20' $$;
 
--- Fecha límite del reglamento: viernes 4 de diciembre de 2026, 11:00 p.m. AST.
+-- Fecha límite del reglamento: miércoles 9 de diciembre de 2026, 8:00 p.m. AST.
 CREATE OR REPLACE FUNCTION internal_security.nac_abiertas()
 RETURNS BOOLEAN LANGUAGE sql STABLE SET search_path = '' AS $$
   SELECT coalesce((SELECT value FROM public.app_settings WHERE key = 'nacionales_inscripciones_open'), 'false') = 'true'
-     AND ( now() < TIMESTAMPTZ '2026-12-04 23:00:00-04'
+     AND ( now() < TIMESTAMPTZ '2026-12-09 20:00:00-04'
         OR coalesce((SELECT value FROM public.app_settings WHERE key = 'nacionales_ignorar_deadline'), 'false') = 'true')
 $$;
 
@@ -573,7 +573,7 @@ GRANT EXECUTE ON FUNCTION public.nac_verificar(BIGINT, DATE), public.nac_parejas
 CREATE OR REPLACE FUNCTION internal_security.nac_estado()
 RETURNS JSONB LANGUAGE sql STABLE SECURITY DEFINER SET search_path = '' AS $$
   SELECT jsonb_build_object('abiertas', internal_security.nac_abiertas(),
-                            'cierre', '2026-12-04T23:00:00-04:00')
+                            'cierre', '2026-12-09T20:00:00-04:00')
 $$;
 REVOKE ALL ON FUNCTION internal_security.nac_estado() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION internal_security.nac_estado() TO anon, authenticated;
