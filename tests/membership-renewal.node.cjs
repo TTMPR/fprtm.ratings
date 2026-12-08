@@ -29,3 +29,16 @@ test('database directory minimizes personal data and prevents reused member IDs'
   assert.ok(fields, 'typed, limited return columns are required');
   assert.doesNotMatch(fields[1], /\bemail\b|address|date_of_birth|phone|guardian/i);
 });
+
+test('membership saves pending before enabling an athlete-named WhatsApp proof', () => {
+  const save = membershipHtml.indexOf("const res=await fetch(SUPABASE_URL+'/rest/v1/membership_requests'");
+  const proof = membershipHtml.indexOf("$('proofLink').href=");
+  assert.ok(save >= 0 && proof > save);
+  assert.match(membershipHtml, /id="proofLink"[^>]+hidden/);
+  assert.match(membershipHtml, /id="paymentCard" hidden/);
+  assert.match(membershipHtml.slice(save, proof), /if\(!res\.ok\) throw/);
+  assert.match(membershipHtml, /ath_confirmation:'pending'/);
+  assert.match(membershipHtml, /Atleta: '\+athlete/);
+  assert.match(membershipHtml, /const athlete=payload\.first_name\+' '\+payload\.last_name/);
+  assert.doesNotMatch(membershipHtml, /proofSentToJoel|href="https:\/\/wa\.me\//);
+});
