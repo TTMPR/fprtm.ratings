@@ -7,6 +7,7 @@
 <link rel="icon" href="fprtm-logo.jpg" type="image/jpeg">
 <script src="membership-config.js?v=ath-pasos-2"></script>
 <style>
+[hidden]{display:none!important}
 :root{--bg:#070b13;--panel:#0d121d;--line:#202838;--text:#f7f8fb;--muted:#9aa5b6;--aqua:#00e5c0;--danger:#ff6b7a;--ok:#65d99a}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
@@ -88,8 +89,8 @@ footer{margin-top:30px;color:var(--muted);font-size:11px;display:flex;justify-co
     <input type="hidden" id="existingPlayerId">
 
     <div class="grid">
-      <div class="field"><label>Nombre *</label><input id="firstName" required></div>
-      <div class="field"><label>Apellidos *</label><input id="lastName" required></div>
+      <div class="field"><label for="firstName">Nombre del atleta *</label><input id="firstName" required></div>
+      <div class="field"><label for="lastName">Apellidos del atleta *</label><input id="lastName" required></div>
       <div class="field"><label>Email</label><input id="email" type="email" autocomplete="email"></div>
       <div class="field"><label>Teléfono</label><input id="phone" type="tel" autocomplete="tel"></div>
       <div class="field"><label>Fecha de nacimiento</label><input id="dob" type="date"></div>
@@ -111,10 +112,15 @@ footer{margin-top:30px;color:var(--muted);font-size:11px;display:flex;justify-co
       <textarea id="notes" placeholder="Alguna información que debamos conocer"></textarea>
     </div>
 
-    <div class="payment-card" id="paymentCard">
+    <div class="notice" id="submitHelp">Primero guarda la solicitud. Después podrás pagar y enviar el comprobante. La membresía queda pendiente de revisión.</div>
+    <button id="submitBtn" type="submit">Guardar solicitud</button>
+  </form>
+  <div id="status" class="status" tabindex="-1" aria-live="polite"></div>
+    <div class="payment-card" id="paymentCard" hidden aria-labelledby="paymentHeading">
       <div class="payment-top">
         <div>
-          <div class="payment-title">Pago de membresía federativa</div>
+          <div class="payment-title" id="paymentHeading">Pago de membresía federativa</div>
+          <p class="payment-sub" id="paymentAthlete"></p>
           <div class="payment-sub">1. En ATH Móvil, elige «Pagar a un negocio».</div>
           <div class="payment-sub" id="paymentDestination" style="margin-top:6px;font-weight:800;color:#f7f8fb"></div>
         </div>
@@ -122,25 +128,20 @@ footer{margin-top:30px;color:var(--muted);font-size:11px;display:flex;justify-co
       </div>
       <div class="payment-actions">
         <a id="payLink" class="pay-link" target="_blank" rel="noopener" hidden>Abrir ATH Móvil</a>
-        <span class="payment-sub">Paga a /FPRTM, no a un número de teléfono. Después de pagar, vuelve a este formulario.</span>
+        <span class="payment-sub">Paga a /FPRTM, no a un número de teléfono. Si ya pagaste, no vuelvas a pagar.</span>
       </div>
       <details id="paymentRefWrap" class="payment-ref">
         <summary>2. Ya pagué: enviar comprobante</summary>
-        <p class="hint">Envía la captura del pago a Joel Vega por WhatsApp al 787-248-3994. WhatsApp es solo para el comprobante.</p>
+        <p class="hint">Adjunta la captura al mensaje de WhatsApp. El mensaje ya incluye el nombre del atleta, aunque haya pagado otra persona.</p><p class="hint" id="proofUnavailable" hidden>No pudimos preparar el enlace de WhatsApp. Contacta a la Federación para enviar el comprobante.</p>
         <div class="payment-actions">
-          <a class="pay-link secondary" href="https://wa.me/17872483994?text=Hola%20Joel%2C%20envio%20la%20confirmacion%20del%20pago%20de%20membres%C3%ADa%20de%20la%20Federaci%C3%B3n%20Puertorrique%C3%B1a%20de%20Tenis%20de%20Mesa%20por%20%2420." target="_blank" rel="noopener">Enviar comprobante por WhatsApp</a>
-        </div>
-        <div class="check" style="margin-top:12px">
-          <input id="proofSentToJoel" type="checkbox">
-          <label for="proofSentToJoel">Confirmo que ya envié la evidencia del pago a Joel Vega.</label>
+          <a id="proofLink" class="pay-link secondary" target="_blank" rel="noopener noreferrer" hidden>Enviar comprobante por WhatsApp</a>
         </div>
       </details>
     </div>
-
-    <div class="notice">La membresía queda pendiente hasta que la Federación revise tu solicitud.</div>
-    <button id="submitBtn" type="submit">Enviar solicitud</button>
-    <div id="status" class="status" tabindex="-1"></div>
-  </form>
+  <p id="nextActions" class="payment-actions" hidden>
+    <a class="pay-link secondary" href="nacionales.html">Volver a los Nacionales</a>
+    <a class="pay-link secondary" href="membresia.html">Solicitar para otro atleta</a>
+  </p>
 
   <footer><span>Membresía federativa · FPTM</span><img class="fptm" src="fprtm-logo.jpg" alt="FPTM"></footer>
 </div>
@@ -175,7 +176,11 @@ $('title').textContent=type==='renewal'?'Renovar membresía federativa':'Nueva m
 $('intro').textContent=type==='renewal'
   ?'Busca tu perfil actual y confirma tus datos para renovar tu membresía con la Federación.'
   :'Completa los datos del atleta para solicitar una membresía federativa.';
-$('formHeading').textContent=type==='renewal'?'Confirma tus datos':'Datos del atleta';
+$('formHeading').textContent=type==='renewal'?'Confirma los datos del atleta':'Datos del atleta';
+if(type==='renewal') {
+  $('firstName').readOnly=true;
+  $('lastName').readOnly=true;
+}
 
 function money(v){
   if(typeof v!=='number'||!Number.isFinite(v)) return 'Por confirmar';
@@ -189,7 +194,7 @@ function money(v){
 $('paymentAmount').textContent=money(CFG.annualFee);
 $('paymentDestination').textContent=CFG.athMovilDisplay?'Destino: '+CFG.athMovilDisplay:'';
 
-$('paymentCard').hidden=!paymentEnabled;
+if(!paymentEnabled) $('submitHelp').textContent='Guarda la solicitud. La membresía queda pendiente de revisión.';
 const athPayUrl=window.fptmAthMovilPayUrl?.(CFG.athMovilPayUrl) || '';
 if(paymentEnabled && athPayUrl){
   $('payLink').href=athPayUrl;
@@ -320,8 +325,11 @@ if(type==='renewal'&&requestedMemberId&&/^\d{2,8}$/.test(requestedMemberId)){
 function val(id){return $(id).value.trim()||null}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
 
+let submitted=false;
+let submitting=false;
 $('membershipForm').addEventListener('submit',async e=>{
   e.preventDefault();
+  if(submitted||submitting)return;
   const status=$('status');
   status.className='status';
   if(type==='renewal'&&!$('existingPlayerId').value){
@@ -334,41 +342,43 @@ $('membershipForm').addEventListener('submit',async e=>{
     status.className='status err show';
     return;
   }
+  const firstName=val('firstName'),lastName=val('lastName');
+  if(!firstName||!lastName){
+    status.textContent='Completa el nombre y los apellidos del atleta.';
+    status.className='status err show';
+    return;
+  }
+  submitting=true;
   // Prevent a new membership request when this official name already has a
   // Member ID. Namesakes require manual verification rather than duplication.
   if(type==='new'){
     $('submitBtn').disabled=true;
     $('submitBtn').textContent='Verificando jugador...';
     try{
-      const duplicate=await findExactOfficialPlayer(val('firstName'),val('lastName'));
+      const duplicate=await findExactOfficialPlayer(firstName,lastName);
       if(duplicate){
         status.textContent='Ya existe un perfil con ese nombre (Member ID '+duplicate.member_id+'). Utiliza Renovar membresía o contacta a la Federación si se trata de otra persona.';
         status.className='status err show';
         $('playerSearch').value=val('firstName')+' '+val('lastName');
         searchPlayers($('playerSearch').value,++searchGeneration);
+        submitting=false;
         return;
       }
     }catch(err){
+      submitting=false;
       status.textContent=err.message||'No pudimos verificar el registro oficial.';
       status.className='status err show';
       return;
     }finally{
       $('submitBtn').disabled=false;
-      $('submitBtn').textContent='Enviar solicitud';
+      $('submitBtn').textContent='Guardar solicitud';
     }
-  }
-  if(paymentEnabled&&!$('proofSentToJoel').checked){
-    $('paymentRefWrap').open=true;
-    $('proofSentToJoel').focus();
-    status.textContent='Antes de enviar, confirma que ya enviaste la evidencia del pago a Joel Vega por WhatsApp.';
-    status.className='status err show';
-    return;
   }
   const payload={
     type,
     existing_player_id:type==='renewal'?Number($('existingPlayerId').value):null,
-    first_name:val('firstName'),
-    last_name:val('lastName'),
+    first_name:firstName,
+    last_name:lastName,
     email:val('email'),
     phone:val('phone'),
     dob:val('dob'),
@@ -382,7 +392,7 @@ $('membershipForm').addEventListener('submit',async e=>{
     is_minor:$('isMinor').checked,
     guardian_name:val('guardianName'),
     guardian_relation:val('guardianRelation'),
-    ath_confirmation:paymentEnabled?'sent_to_joel':'pending',
+    ath_confirmation:'pending',
     notes:val('notes'),
     status:'pending'
   };
@@ -395,33 +405,40 @@ $('membershipForm').addEventListener('submit',async e=>{
       headers:{...HEAD,Prefer:'return=minimal'},
       body:JSON.stringify(payload)
     });
-    if(!res.ok) throw new Error('No se pudo enviar la solicitud. Intenta nuevamente o contacta a Joel por WhatsApp.');
-    status.textContent=paymentEnabled
-      ? (type==='renewal'?'Renovación enviada. La evidencia de pago será verificada por Joel Vega.':'Solicitud enviada. La evidencia de pago será verificada por Joel Vega.')
-      : (type==='renewal'?'Renovación enviada correctamente. El pago queda pendiente.':'Solicitud de membresía enviada correctamente. El pago queda pendiente.');
+    if(!res.ok) throw new Error('No se pudo guardar la solicitud. Intenta nuevamente. Todavía no envíes el comprobante.');
+    submitted=true;
+    const athlete=payload.first_name+' '+payload.last_name;
+    status.textContent='Solicitud guardada para '+athlete+'. La membresía aún está pendiente de aprobación.';
     status.className='status ok show';
-    $('membershipForm').reset();
-    $('paymentRefWrap').open=false;
-    $('existingPlayerId').value='';
-    $('guardian').classList.remove('show');
-    $('selectedBox').classList.remove('show');
-    $('results').innerHTML='';
-    const approval=document.createElement('p');
-    approval.textContent='La membresía queda pendiente hasta que la Federación apruebe la solicitud. Si vas a jugar los Nacionales, vuelve al formulario del torneo después de la aprobación.';
-    status.appendChild(approval);
-    const backToTournament=document.createElement('a');
-    backToTournament.className='pay-link';
-    backToTournament.href='nacionales.html';
-    backToTournament.textContent='Volver a los Nacionales';
-    status.appendChild(backToTournament);
+    $('membershipForm').hidden=true;
+    $('renewSearch').hidden=true;
+    $('nextActions').hidden=false;
+    if(paymentEnabled){
+      const proofNumber=String(CFG.supportWhatsApp||'').trim();
+      const label=type==='renewal'?'renovación de membresía':'membresía nueva';
+      const memberId=payload.existing_player_id?'\nMember ID: '+payload.existing_player_id:'';
+      const total=money(CFG.annualFee);
+      const text='Hola Joel, adjunto el comprobante de '+label+'.\nAtleta: '+athlete+memberId+
+        (total==='Por confirmar'?'':'\nMonto de la membresía: '+total)+'.';
+      $('paymentAthlete').textContent='Atleta: '+athlete;
+      if(/^\d{8,15}$/.test(proofNumber)){
+        $('proofLink').href='https://wa.me/'+proofNumber+'?text='+encodeURIComponent(text);
+        $('proofLink').hidden=false;
+      }else{
+        $('proofUnavailable').hidden=false;
+      }
+      $('paymentRefWrap').open=true;
+      $('paymentCard').hidden=false;
+    }
     status.focus({preventScroll:true});
     status.scrollIntoView({block:'nearest'});
   }catch(err){
     status.textContent=err.message;
     status.className='status err show';
   }finally{
-    $('submitBtn').disabled=false;
-    $('submitBtn').textContent='Enviar solicitud';
+    submitting=false;
+    $('submitBtn').disabled=submitted;
+    $('submitBtn').textContent='Guardar solicitud';
   }
 });
 </script>
