@@ -42,3 +42,35 @@ test('membership saves pending before enabling an athlete-named WhatsApp proof',
   assert.match(membershipHtml, /const athlete=payload\.first_name\+' '\+payload\.last_name/);
   assert.doesNotMatch(membershipHtml, /proofSentToJoel|href="https:\/\/wa\.me\//);
 });
+
+test('admin approves a membership without creating a club affiliation', async () => {
+  const legacy = fs.readFileSync('legacy.html', 'utf8');
+  const approve = legacy.match(/async function approveMembershipRequest\(reqId\) \{[\s\S]*?(?=\nasync function rejectMembershipRequest)/)?.[0];
+  assert.ok(approve);
+  const invoke = new Function('ctx', `
+    let currentUser={}, pendingRequests=[ctx.req], _supabase=ctx.db, document=ctx.document,
+      _historialData, ALL_PLAYERS, RANK_BY_ID={}, MEMBERS, _photoUploadPlayer;
+    const generateMemberId=async()=>12345, loadPlayers=async()=>[], loadMembers=async()=>[],
+      renderMembers=()=>{}, updateStats=()=>{}, filterPlayers=()=>{};
+    ${approve}
+    return approveMembershipRequest(1);
+  `);
+  for (const [type, club, expected] of [
+    ['new', null, ''], ['new', '   ', ''], ['new', 'Club Ficticio', 'Club Ficticio'], ['renewal', null, undefined],
+  ]) {
+    const req = {id:1, type, club, existing_player_id:type==='renewal'?12:null, first_name:'Atleta',
+      last_name:'Ejemplo', dob:'1990-01-01', email:'atleta@example.test', sex:'M', city:'San Juan'};
+    const calls=[];
+    const db={from(table){return {
+      insert(body){calls.push([table,body]);return Promise.resolve({error:body.Club==null?{message:'Club must not be null'}:null});},
+      update(body){calls.push([table,body]);return {eq:async()=>({error:null})};},
+      select(){return {eq(){return {limit:async()=>({data:[],error:null})};}};},
+    };}};
+    const element={style:{},remove(){}};
+    await invoke({req,db,document:{getElementById:()=>element}});
+    assert.equal(calls[0]?.[0],'Base de Datos');
+    assert.equal(calls[0]?.[1]?.Club,expected);
+    assert.equal(calls[1]?.[0],'membership_requests');
+    assert.equal(calls[1]?.[1]?.status,'approved');
+  }
+});
