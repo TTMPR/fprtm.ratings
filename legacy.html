@@ -10081,7 +10081,8 @@ async function approveMembershipRequest(reqId) {
         'Expiration Date': expStr
       };
       if (req.sex)     body['Sex']          = req.sex;
-      if (req.club)    body['Club']         = req.club;
+      // El padrón guarda a los atletas sin club con Club vacío, no NULL.
+      body['Club'] = (req.club || '').trim();
       if (req.email)   body['Email']        = req.email;
       if (req.address) body['Home Address'] = req.address;
       if (req.city)    body['Home Address'] = (req.address ? req.address + ', ' : '') + req.city + (req.state ? ', ' + req.state : '');
