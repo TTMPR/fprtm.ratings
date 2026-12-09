@@ -89,12 +89,89 @@ test('shows payment immediately after receipt and prevents duplicate submission'
   refresh.resolve({ ok: false });
 });
 
-test('membership screens identify the federation, including the receipt message', () => {
+test('membership screen identifies the federation', () => {
   const membership = fs.readFileSync('membresia.html', 'utf8');
   assert.match(membership, /<title>[^<]*Federación Puertorriqueña de Tenis de Mesa/);
   assert.doesNotMatch(membership, /TTM(?: |%20)PR/i);
-  const whatsApp = membership.match(/href="(https:\/\/wa\.me\/[^"]+)"/)[1];
-  assert.match(new URL(whatsApp).searchParams.get('text'), /membresía de la Federación Puertorriqueña de Tenis de Mesa/);
+});
+
+function membershipSetup(type, fetch) {
+  const membership = fs.readFileSync('membresia.html', 'utf8');
+  const nodes = new Map();
+  const el = id => {
+    if (!nodes.has(id)) {
+      const classes = { toggle() {}, add() {}, remove() {} };
+      nodes.set(id, {
+        value: '', hidden: id === 'paymentCard' || id === 'proofLink',
+        listeners: {}, classList: classes,
+        addEventListener(name, callback) { this.listeners[name] = callback; },
+        focus() {}, scrollIntoView() {},
+      });
+    }
+    return nodes.get(id);
+  };
+  const ctx = vm.createContext({
+    window: {
+      TTMPR_MEMBERSHIP_CONFIG: {
+        supabaseUrl: 'https://example.invalid', supabasePublishableKey: 'fixture',
+        paymentEnabled: true, annualFee: 20, supportWhatsApp: '15550123456',
+      },
+    },
+    document: { getElementById: el, querySelectorAll: () => [] },
+    location: { search: '?type=' + type }, URL, URLSearchParams, fetch, setTimeout, clearTimeout,
+  });
+  vm.runInContext(membership.match(/<script>\s*([\s\S]*?)<\/script>/)[1], ctx);
+  if (type === 'renewal') {
+    vm.runInContext("selectPlayer({member_id:101,nombre:'Ana',apellido:'Prueba',nombre_completo:'Ana Prueba'}, {classList:{add(){}}})", ctx);
+  } else {
+    el('firstName').value = 'Ana';
+    el('lastName').value = 'Prueba';
+  }
+  el('email').value = 'fixture@example.invalid';
+  el('dob').value = '2001-03-04';
+  return { el, submit: () => el('membershipForm').listeners.submit({ preventDefault() {} }) };
+}
+
+for (const type of ['new', 'renewal']) {
+  test('membership ' + type + ' prepares the athlete receipt only after a successful save', async () => {
+    const posted = deferred();
+    const saved = deferred();
+    const app = membershipSetup(type, (url, init) => {
+      if (init.method !== 'POST') return Promise.resolve({ ok: true, json: async () => [] });
+      assert.match(url, /\/rest\/v1\/membership_requests$/);
+      posted.resolve(JSON.parse(init.body));
+      return saved.promise;
+    });
+    assert.equal(app.el('proofLink').href, undefined);
+    assert.equal(app.el('proofLink').hidden, true);
+    const submitting = app.submit();
+    const payload = await posted.promise;
+    assert.equal(payload.status, 'pending');
+    assert.equal(payload.ath_confirmation, 'pending');
+    assert.equal(app.el('proofLink').href, undefined);
+    assert.equal(app.el('paymentCard').hidden, true);
+    saved.resolve({ ok: true });
+    await submitting;
+    assert.equal(app.el('proofLink').hidden, false);
+    const url = new URL(app.el('proofLink').href);
+    assert.equal(url.origin, 'https://wa.me');
+    assert.equal(url.pathname, '/15550123456');
+    const message = url.searchParams.get('text');
+    assert.match(message, /Atleta: Ana Prueba/);
+    assert.equal(message.includes('Member ID: 101'), type === 'renewal');
+    assert.doesNotMatch(message, /fixture@example\.invalid|2001-03-04/);
+  });
+}
+
+test('failed membership save does not expose the WhatsApp receipt link', async () => {
+  const app = membershipSetup('new', async (_url, init) => init.method === 'POST'
+    ? { ok: false }
+    : { ok: true, json: async () => [] });
+  await app.submit();
+  assert.equal(app.el('proofLink').hidden, true);
+  assert.equal(app.el('proofLink').href, undefined);
+  assert.equal(app.el('paymentCard').hidden, true);
+  assert.match(app.el('status').textContent, /No se pudo guardar/);
 });
 
 test('only a provider-generated payment link is accepted; WhatsApp is never a payment link', () => {
