@@ -7,14 +7,7 @@
   const dialog = document.getElementById("stadium-nacionales");
   if (!dialog || typeof dialog.showModal !== "function") return;
 
-  const seenKey = "ttmpr-nacionales-stadium-part1-v1";
-  try {
-    if (sessionStorage.getItem(seenKey)) return;
-  } catch {
-    // The public link should still work with storage disabled.
-  }
   dialog.addEventListener("close", () => {
-    try { sessionStorage.setItem(seenKey, "1"); } catch {}
     link?.focus({ preventScroll: true });
   }, { once: true });
   dialog.showModal();
