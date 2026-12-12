@@ -58,6 +58,17 @@ footer{border-top:1px solid var(--line);padding:18px 0 24px;display:flex;align-i
  footer{align-items:flex-end}.footer-copy{flex-direction:column;gap:4px}
  .federation-name{display:none}.federation-logo{width:42px;height:42px}
 }
+
+.stadium-dialog{width:min(520px,calc(100% - 28px));max-height:calc(100% - 28px);margin:auto;padding:0;border:1px solid #314254;border-radius:22px;color:var(--text);background:var(--panel);box-shadow:0 24px 70px #0009}
+.stadium-dialog::backdrop{background:#030811c9}
+.stadium-dialog__inner{padding:clamp(22px,5vw,36px)}
+.stadium-dialog h2{font-size:clamp(27px,6vw,40px);line-height:1.08;letter-spacing:-.035em;margin:0}
+.stadium-dialog p{color:#bcc8d9;line-height:1.55;margin:15px 0 0}
+.stadium-dialog .membership-actions{margin-top:24px}
+.stadium-dialog .m-btn{font:inherit;font-size:14px;font-weight:750;display:inline-flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer}
+.stadium-dialog .m-btn:focus-visible,.stadium-home-link:focus-visible{outline:2px solid #fff;outline-offset:4px}
+.stadium-dialog form{margin:0}
+.stadium-dialog .tag{margin-bottom:17px;border-color:#00e5c0;color:var(--aqua)}
 </style>
 </head>
 <body>
@@ -92,9 +103,10 @@ footer{border-top:1px solid var(--line);padding:18px 0 24px;display:flex;align-i
       <div class="next-text">
         <span class="tag">Próximo</span>
         <strong>Campeonatos Nacionales</strong>
-        <p>12, 13, 19 y 20 de diciembre · Albergue Olímpico, Salinas. Inscripciones hasta el miércoles 9 de diciembre, 8:00 p.m. (hora de Puerto Rico)</p>
+        <p>12, 13, 19 y 20 de diciembre · Albergue Olímpico, Salinas. Inscripciones cerradas.</p>
         <div class="membership-actions">
-          <a class="m-btn primary" href="nacionales.html">Inscribirme</a>
+          <a class="m-btn primary stadium-home-link" id="stadium-home-link" href="https://stadiumtt.com/tournament/b3f420cc-2005-44e6-99c2-e52649cdcf35" hidden>Ir a StadiumTT (12 y 13 dic.) →</a>
+          <a class="m-btn" href="nacionales.html">Itinerario y reglamento</a>
           <a class="m-btn" href="https://kileaaa.com/tournaments/nacionales-2026#inscritos">Ver inscritos en Kileaaa</a>
         </div>
       </div>
@@ -117,5 +129,18 @@ footer{border-top:1px solid var(--line);padding:18px 0 24px;display:flex;align-i
   </div>
 </footer>
 </div>
+
+<dialog id="stadium-nacionales" class="stadium-dialog" aria-labelledby="stadium-title" aria-describedby="stadium-copy">
+  <div class="stadium-dialog__inner">
+    <span class="tag">12 y 13 de diciembre</span>
+    <h2 id="stadium-title">Nacionales se juega en StadiumTT</h2>
+    <p id="stadium-copy">Sigue los Campeonatos Nacionales en StadiumTT. Allí podrás consultar los grupos, las llaves y los resultados según se publiquen.</p>
+    <div class="membership-actions">
+      <a class="m-btn primary" href="https://stadiumtt.com/tournament/b3f420cc-2005-44e6-99c2-e52649cdcf35">Ir a StadiumTT →</a>
+      <form method="dialog"><button class="m-btn" autofocus>Continuar en Ratings TTM</button></form>
+    </div>
+  </div>
+</dialog>
+<script src="stadium-nacionales.js" defer></script>
 </body>
 </html>
